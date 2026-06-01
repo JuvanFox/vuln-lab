@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head><title>XML Parser - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+textarea { width: 100%; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; min-height: 200px; font-family: monospace; }
+input[type=submit] { padding: 12px 25px; background: #ff6b6b; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+pre { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 20px; border-radius: 8px; margin: 20px 0; }
+.error { background: #2a1a1a; border: 1px solid #4a2a2a; color: #ff6b6b; padding: 15px; border-radius: 8px; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; margin: 20px 0; }
+code { color: #ffd93d; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>📄 XML Parser</h1>
+    <p>Parse XML data (XXE vulnerability):</p>
+    <form method="POST">
+        <textarea name="xml_data" placeholder="&lt;root&gt;&lt;item&gt;data&lt;/item&gt;&lt;/root&gt;"><?xml version="1.0"?>
+<!DOCTYPE root [
+  <!ENTITY xxe SYSTEM "file:///etc/passwd">
+]>
+<root>
+  <data>&xxe;</data>
+</root></textarea>
+        <input type="submit" value="Parse XML">
+    </form>
+    <div class="hint">
+        💡 <strong>XXE Payloads:</strong> Use <code>&xxe;</code> entity pointing to <code>file:///etc/passwd</code> or <code>file:///root/root.txt</code>
+    </div>
+    {% if error %}
+    <div class="error">❌ {{ error }}</div>
+    {% endif %}
+    {% if parsed_data %}
+    <h3>Parsed Data:</h3>
+    <pre>{{ parsed_data }}</pre>
+    {% endif %}
+    <p><a href="/">← Back to Home</a></p>
+</div>
+</body>
+</html>

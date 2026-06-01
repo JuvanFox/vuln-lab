@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - VulnerableApp</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .card { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 12px; padding: 40px; width: 420px; max-width: 90%; }
+        h1 { color: #ff6b6b; text-align: center; margin-bottom: 30px; }
+        label { display: block; margin: 15px 0 5px; color: #8892b0; font-size: 0.9em; }
+        input[type=text], input[type=password], input[type=email] { width: 100%; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; font-size: 1em; box-sizing: border-box; }
+        input[type=text]:focus, input[type=password]:focus, input[type=email]:focus { outline: none; border-color: #ff6b6b; }
+        input[type=submit] { width: 100%; padding: 12px; background: #ff6b6b; color: white; border: none; border-radius: 6px; font-size: 1em; cursor: pointer; margin-top: 20px; }
+        input[type=submit]:hover { background: #e05555; }
+        .error { background: #2a1a1a; border: 1px solid #4a2a2a; color: #ff6b6b; padding: 12px; border-radius: 6px; margin-bottom: 15px; text-align: center; }
+        .success { background: #1a2a1a; border: 1px solid #2a4a2a; color: #6bff6b; padding: 12px; border-radius: 6px; margin-bottom: 15px; text-align: center; }
+        .note { background: #1a1a2a; border: 1px solid #3a3a5a; padding: 15px; border-radius: 6px; margin-top: 20px; font-size: 0.8em; color: #8892b0; }
+        .note code { color: #ffd93d; }
+        a { color: #6bcbff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .links { text-align: center; margin-top: 15px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>📝 Register</h1>
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+        <div class="success">{{ success }}</div>
+        {% endif %}
+        <form method="POST">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Choose a username" autocomplete="off" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Choose a password" required>
+
+            <label>Email</label>
+            <input type="email" name="email" placeholder="your@email.com" autocomplete="off">
+
+            <input type="submit" value="Create Account">
+        </form>
+        <div class="note">
+            🏆 Your <strong>username</strong> will appear on the <strong>leaderboard</strong>!<br>
+            ⚠️ Passwords stored in <strong>plaintext</strong> (intentional vulnerability).<br>
+            🔑 Already have an account? <a href="/login">Login here</a>
+        </div>
+        <div class="links">
+            <a href="/">← Back to home</a>
+        </div>
+    </div>
+</body>
+</html>

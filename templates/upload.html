@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head><title>File Upload - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 600px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+input[type=file] { margin: 15px 0; }
+input[type=submit] { padding: 12px 25px; background: #ff6b6b; color: white; border: none; border-radius: 6px; cursor: pointer; }
+.success { background: #1a2a1a; border: 1px solid #2a4a2a; color: #6bff6b; padding: 15px; border-radius: 8px; margin: 15px 0; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; margin: 20px 0; }
+code { color: #ffd93d; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>📤 File Upload</h1>
+    <p>Upload files (no restrictions):</p>
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="file">
+        <input type="submit" value="Upload">
+    </form>
+    {% if uploaded %}
+    <div class="success">
+        ✅ Uploaded: <strong>{{ filename }}</strong><br>
+        Access at: <a href="/uploads/{{ filename }}">/uploads/{{ filename }}</a>
+    </div>
+    {% endif %}
+    <div class="hint">
+        💡 <strong>RCE via Upload:</strong> Upload a Python script and access it, or upload an HTML file with XSS.<br>
+        💡 <strong>Tip:</strong> Try uploading a webshell like <code>shell.py</code> or <code>cmd.html</code>
+    </div>
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+</div>
+</body>
+</html>

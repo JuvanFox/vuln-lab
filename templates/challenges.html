@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Challenges - VulnerableApp Labs</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f23; color: #ccd6f6; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; padding: 20px; background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 12px; margin-bottom: 25px; }
+        .header h1 { color: #ff6b6b; font-size: 1.8em; }
+        .header .user-badge { display: flex; align-items: center; gap: 10px; background: #0f0f23; padding: 10px 20px; border-radius: 25px; border: 1px solid #2a2a5a; }
+        .header .user-badge .level-icon { font-size: 1.5em; }
+        .header .user-badge .level-name { color: #ffd93d; font-weight: bold; }
+        .header .user-badge .points { color: #6bcbff; }
+        .header a { color: #6bcbff; text-decoration: none; padding: 8px 16px; background: #0f0f23; border-radius: 6px; border: 1px solid #2a2a5a; }
+        .header a:hover { background: #ff6b6b; color: #fff; }
+
+        /* Level sections */
+        .level-section { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+        .level-header { padding: 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #2a2a5a; cursor: pointer; }
+        .level-header:hover { background: #1f1f4a; }
+        .level-header .icon { font-size: 2em; }
+        .level-header .info { flex: 1; }
+        .level-header .info h2 { color: #ffd93d; font-size: 1.3em; }
+        .level-header .info p { color: #8892b0; font-size: 0.85em; margin-top: 3px; }
+        .level-header .status { font-size: 0.85em; padding: 5px 12px; border-radius: 15px; }
+        .status.locked { background: #2a1a1a; color: #ff6b6b; border: 1px solid #4a2a2a; }
+        .status.unlocked { background: #1a2a1a; color: #6bff6b; border: 1px solid #2a4a2a; }
+        .status.completed { background: #1a2a1a; color: #6bff6b; border: 1px solid #2a4a2a; }
+
+        /* Challenge cards */
+        .challenges-grid { padding: 15px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+        .challenge-card { background: #0f0f23; border: 1px solid #2a2a5a; border-radius: 8px; padding: 15px; transition: all 0.3s; }
+        .challenge-card:hover { border-color: #6bcbff; }
+        .challenge-card.completed { border-color: #2a4a2a; opacity: 0.7; }
+        .challenge-card h3 { color: #ccd6f6; font-size: 1em; margin-bottom: 5px; }
+        .challenge-card .desc { color: #8892b0; font-size: 0.8em; margin-bottom: 10px; }
+        .challenge-card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8em; }
+        .challenge-card .points { color: #ffd93d; font-weight: bold; }
+        .challenge-card .status-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.75em; }
+        .status-badge.pending { background: #2a2a1a; color: #ffd93d; border: 1px solid #4a4a2a; }
+        .status-badge.done { background: #1a2a1a; color: #6bff6b; border: 1px solid #2a4a2a; }
+
+        /* Flag submission */
+        .flag-submit { max-width: 600px; margin: 30px auto; padding: 25px; background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 12px; text-align: center; }
+        .flag-submit h2 { color: #ffd93d; margin-bottom: 15px; }
+        .flag-input-group { display: flex; gap: 10px; }
+        .flag-submit input[type=text] { flex: 1; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; font-family: monospace; }
+        .flag-submit button { padding: 12px 25px; background: #ff6b6b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .flag-submit button:hover { background: #e05555; }
+        .flag-result { margin-top: 15px; padding: 12px; border-radius: 6px; display: none; }
+        .flag-result.success { display: block; background: #1a2a1a; border: 1px solid #2a4a2a; color: #6bff6b; }
+        .flag-result.error { display: block; background: #2a1a1a; border: 1px solid #4a2a2a; color: #ff6b6b; }
+
+        /* Handbook link */
+        .handbook-link { display: inline-block; padding: 8px 16px; background: #2a2a4a; color: #ffd93d; border: 1px solid #4a4a2a; border-radius: 6px; text-decoration: none; font-size: 0.85em; }
+        .handbook-link:hover { background: #ffd93d; color: #000; }
+
+        /* Level gating message */
+        .gate-msg { padding: 12px 15px; margin: 10px; background: #2a1a1a; border: 1px solid #4a2a2a; border-radius: 8px; text-align: center; font-size: 0.85em; color: #ff6b6b; }
+        .gate-msg a { color: #6bcbff; }
+        .gate-msg.l1 { background: #1a2a1a; border-color: #2a4a2a; color: #6bff6b; }
+
+        .completed-time { font-size: 0.7em; color: #4a6a4a; margin-top: 3px; }
+
+        /* Progress bar */
+        .progress-container { padding: 15px 20px; background: #0f0f23; }
+        .progress-bar-bg { height: 8px; background: #2a2a5a; border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #6bcbff, #ffd93d); border-radius: 4px; transition: width 0.5s; }
+        .progress-stats { display: flex; justify-content: space-between; font-size: 0.8em; color: #8892b0; margin-top: 5px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎯 Challenges</h1>
+        {% if user %}
+        <div class="user-badge">
+            <span class="level-icon">{{ user.current_level_icon }}</span>
+            <span class="level-name">{{ user.current_level_name }}</span>
+            <span class="points">⚡{{ user.total_points }} pts</span>
+            <span style="color:#8892b0;font-size:0.85em;">{{ user.completed_count }}/{{ user.total_challenges }}</span>
+        </div>
+        {% else %}
+        <a href="/login">Login to track progress</a>
+        {% endif %}
+        <a href="/handbook" class="handbook-link">📖 Handbook</a>
+        <a href="/">← Home</a>
+    </div>
+
+    <!-- Flag Submission -->
+    <div class="flag-submit" id="flagSubmit">
+        <h2>🏁 Submit Flag</h2>
+        <p style="color:#8892b0;font-size:0.9em;margin-bottom:15px;">Found a flag? Paste it here to complete the challenge!</p>
+        <div class="flag-input-group">
+            <input type="text" id="flagInput" placeholder="FLAG{...}" style="flex:1;">
+            <button onclick="submitFlag()">Submit</button>
+        </div>
+        <div class="flag-result" id="flagResult"></div>
+    </div>
+
+    <!-- Tutorial: Handbook Key Challenge (Level 0) -->
+    <div class="level-section" style="border-color:#4a4a2a;">
+        <div class="level-header" onclick="toggleLevel(this)" style="background:linear-gradient(90deg,#2a2a1a,#1a1a3e);">
+            <div class="icon">📖</div>
+            <div class="info">
+                <h2>Tutorial: Find the Handbook Key</h2>
+                <p>Complete this to unlock the Hacker's Handbook with hints for every challenge</p>
+            </div>
+            {% if user and 'handbook_key' in user.completed_challenges %}
+            <span class="status completed">✅ Done</span>
+            {% elif user %}
+            <span class="status unlocked">🔑 Available</span>
+            {% endif %}
+        </div>
+        <div class="challenges-grid" style="display:none;">
+            {% for c_key, c_name, c_level, c_flag, c_points, c_desc in challenges %}
+            {% if c_level == 0 %}
+            {% set is_completed = user and c_key in user.completed_challenges %}
+            <div class="challenge-card {{ 'completed' if is_completed else '' }}" style="border-color:#4a4a2a;">
+                <h3>{{ c_name }}</h3>
+                <p class="desc">{{ c_desc }}</p>
+                <div class="meta">
+                    <span class="points">🔓 Unlocks Handbook</span>
+                    {% if is_completed %}
+                    <span class="status-badge done">✅ Done</span>
+                    <span class="completed-time">{{ completed_with_time.get(c_key, '') }}</span>
+                    {% elif user %}
+                    <span class="status-badge pending">⏳ Hunt the key!</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Challenges by Level -->
+    {% for lid, lname, lpoints, licon, ldesc in levels %}
+    {% if lid > 0 %}
+    {% set level_challenges = [] %}
+    {% for c in challenges %}
+        {% if c[2] == lid %}
+            {% set _ = level_challenges.append(c) %}
+        {% endif %}
+    {% endfor %}
+    
+    {% set unlocked = true if not user or user.total_points >= lpoints else false %}
+    {% set completed_count = namespace(val=0) %}
+    {% set all_prev_complete = true %}
+    {% if user %}
+        {% for c in challenges %}
+            {% if c[2] == lid and c[0] in user.completed_challenges %}
+                {% set completed_count.val = completed_count.val + 1 %}
+            {% endif %}
+        {% endfor %}
+        {% if lid > 1 %}
+            {% for c in challenges %}
+                {% if c[2] < lid and c[2] > 0 and c[0] not in user.completed_challenges %}
+                    {% set all_prev_complete = false %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+
+    {% set level_accessible = unlocked and (not user or all_prev_complete or lid <= 1) %}
+
+    <div class="level-section">
+        <div class="level-header" onclick="toggleLevel(this)">
+            <div class="icon">{{ licon }}</div>
+            <div class="info">
+                <h2>
+                    Level {{ lid }}: {{ lname }}
+                    {% if user %}
+                    <span style="font-size:0.7em;color:#8892b0;">({{ completed_count.val }}/{{ level_challenges|length }})</span>
+                    {% endif %}
+                </h2>
+                <p>{{ ldesc }} — <strong>{{ lpoints }} pts needed</strong></p>
+            </div>
+            {% if user %}
+                {% if level_accessible %}
+                <span class="status unlocked">✅ Unlocked</span>
+                {% else %}
+                <span class="status locked">🔒 Locked</span>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="challenges-grid" style="display:none;">
+            {% if user and not all_prev_complete and lid > 1 %}
+            <div class="gate-msg">
+                🔒 Complete all previous level challenges first to unlock Level {{ lid }}!
+                <br><a href="/handbook">📖 Check the Handbook</a> for hints on previous challenges.
+            </div>
+            {% endif %}
+            {% for c_key, c_name, c_level, c_flag, c_points, c_desc in challenges %}
+            {% if c_level == lid %}
+            {% set is_completed = user and c_key in user.completed_challenges %}
+            <div class="challenge-card {{ 'completed' if is_completed else '' }}">
+                <h3>{{ c_name }}</h3>
+                <p class="desc">{{ c_desc }}</p>
+                <div class="meta">
+                    <span class="points">+{{ c_points }} pts</span>
+                    {% if is_completed %}
+                    <span class="status-badge done">✅ Done</span>
+                    <span class="completed-time">{{ completed_with_time.get(c_key, '') }}</span>
+                    {% elif user and all_prev_complete or lid <= 1 %}
+                    <span class="status-badge pending">⏳ Pending</span>
+                    {% else %}
+                    <span class="status-badge pending" style="background:#2a1a1a;color:#ff6b6b;border-color:#4a2a2a;">🔒 Locked</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <p style="text-align:center;margin:30px 0;color:#8892b0;font-size:0.85em;">
+        <a href="/leaderboard" style="color:#6bcbff;">🏆 View Leaderboard</a> · 
+        <a href="/dashboard" style="color:#6bcbff;">📊 Dashboard</a>
+    </p>
+</div>
+
+<script>
+function toggleLevel(header) {
+    const grid = header.nextElementSibling;
+    grid.style.display = grid.style.display === 'none' ? 'grid' : 'none';
+}
+
+function submitFlag() {
+    const flag = document.getElementById('flagInput').value.trim();
+    const result = document.getElementById('flagResult');
+    
+    if (!flag) {
+        result.className = 'flag-result error';
+        result.textContent = 'Please enter a flag';
+        result.style.display = 'block';
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('flag', flag);
+
+    fetch('/submit_flag', {
+        method: 'POST',
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            result.className = 'flag-result success';
+            result.textContent = data.message;
+            if (data.total_points !== undefined) {
+                // Refresh page after 2 seconds to update progress
+                setTimeout(() => location.reload(), 2000);
+            }
+        } else {
+            result.className = 'flag-result error';
+            result.textContent = data.error || 'Unknown error';
+        }
+        result.style.display = 'block';
+        document.getElementById('flagInput').value = '';
+    })
+    .catch(err => {
+        result.className = 'flag-result error';
+        result.textContent = 'Error submitting flag';
+        result.style.display = 'block';
+    });
+    
+    // Auto-expand all levels when submitting
+    document.querySelectorAll('.challenges-grid').forEach(g => g.style.display = 'grid');
+}
+
+// Auto-expand current level and below
+document.addEventListener('DOMContentLoaded', function() {
+    {% if user %}
+    const levelCards = document.querySelectorAll('.level-section');
+    levelCards.forEach((card, index) => {
+        const lid = index + 1;
+        if (lid <= {{ user.current_level }}) {
+            const grid = card.querySelector('.challenges-grid');
+            if (grid) grid.style.display = 'grid';
+        }
+    });
+    {% endif %}
+});
+</script>
+</body>
+</html>

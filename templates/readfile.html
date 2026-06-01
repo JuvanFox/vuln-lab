@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>File Reader - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+input[type=text] { width: 70%; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; }
+input[type=submit] { padding: 12px 25px; background: #ff6b6b; color: white; border: none; border-radius: 6px; cursor: pointer; }
+pre { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 20px; border-radius: 8px; overflow-x: auto; margin: 20px 0; white-space: pre-wrap; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; margin: 20px 0; }
+code { color: #ffd93d; }
+.current { color: #8892b0; font-size: 0.9em; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>📂 File Reader</h1>
+    <p>Read file contents by providing a path:</p>
+    <form method="GET">
+        <input type="text" name="file" placeholder="/etc/passwd" value="/etc/passwd">
+        <input type="submit" value="Read">
+    </form>
+    <div class="hint">
+        💡 <strong>Try:</strong> <code>/etc/passwd</code>, <code>/root/root.txt</code>, <code>/var/www/flag.txt</code><br>
+        💡 <strong>Flags:</strong> Try <code>/root/sql_flag.txt</code>, <code>/root/cmd_flag.txt</code>, <code>/root/xss_flag.txt</code>
+    </div>
+    {% if file %}
+    <p class="current">Reading: <strong>{{ file }}</strong></p>
+    {% endif %}
+    {% if content %}
+    <h3>Contents:</h3>
+    <pre>{{ content }}</pre>
+    {% endif %}
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+</div>
+</body>
+</html>

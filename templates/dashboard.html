@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - VulnerableApp</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 30px 20px; }
+        h1 { color: #ff6b6b; }
+        .user-info { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 10px; padding: 20px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .user-info .details { line-height: 1.8; }
+        .user-info .details strong { color: #ffd93d; }
+        .user-info .badge { padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 0.85em; }
+        .badge.admin { background: #ff6b6b33; color: #ff6b6b; border: 1px solid #ff6b6b; }
+        .badge.user { background: #6bcbff33; color: #6bcbff; border: 1px solid #6bcbff; }
+        .badge.backup { background: #ffd93d33; color: #ffd93d; border: 1px solid #ffd93d; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin: 20px 0; }
+        .card { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 10px; padding: 20px; transition: all 0.3s; }
+        .card:hover { border-color: #ff6b6b; transform: translateY(-2px); }
+        .card h3 { color: #ffd93d; margin: 0 0 8px; font-size: 1.1em; }
+        .card p { color: #8892b0; font-size: 0.85em; line-height: 1.5; margin: 0 0 12px; }
+        .card a { display: inline-block; padding: 8px 16px; background: #2a2a5a; color: #ccd6f6; text-decoration: none; border-radius: 6px; font-size: 0.85em; }
+        .card a:hover { background: #ff6b6b; }
+        .profile-form { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .profile-form h3 { color: #ffd93d; margin-bottom: 15px; }
+        .profile-form input, .profile-form select { display: block; width: 100%; padding: 10px; margin: 8px 0 15px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; }
+        .profile-form input[type=submit] { background: #ff6b6b; border: none; cursor: pointer; width: auto; padding: 10px 25px; }
+        .profile-form input[type=submit]:hover { background: #e05555; }
+        .nav { margin: 20px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .nav a { padding: 8px 16px; background: #2a2a5a; color: #ccd6f6; text-decoration: none; border-radius: 6px; font-size: 0.85em; }
+        .nav a:hover { background: #ff6b6b; }
+        .flag-hint { background: #2a2a1a; border: 1px solid #4a4a2a; padding: 15px; border-radius: 8px; margin: 20px 0; color: #ffd93d; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+            <h1>📊 Dashboard</h1>
+            <a href="/logout" style="padding:8px 16px;background:#2a2a5a;color:#ccd6f6;text-decoration:none;border-radius:6px;">🚪 Logout</a>
+        </div>
+
+        <div class="user-info">
+            <div class="details">
+                <strong>👤 Username:</strong> {{ username }}<br>
+                <strong>🎭 Role:</strong> {{ role }}
+            </div>
+            <div>
+                <span class="badge {{ role }}">{{ role.upper() }}</span>
+            </div>
+        </div>
+
+        {% if role == 'admin' %}
+        <div class="flag-hint">
+            🎉 <strong>Welcome Admin!</strong> Try reading flags via LFI: <code>/readfile?file=/root/sql_flag.txt</code>
+        </div>
+        {% else %}
+        <div class="flag-hint">
+            💡 <strong>Hint:</strong> Try to escalate your privileges to admin using the profile update form below!
+        </div>
+        {% endif %}
+
+        <!-- Game Progression -->
+        <div style="background:linear-gradient(135deg,#1a1a3e,#2a1a3e);border:1px solid #4a4a6a;border-radius:12px;padding:20px;margin:20px 0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                <div>
+                    <span style="font-size:1.8em;">{{ game.current_level_icon }}</span>
+                    <span style="color:#ffd93d;font-weight:bold;font-size:1.2em;margin-left:8px;">Level {{ game.current_level }}: {{ game.current_level_name }}</span>
+                </div>
+                <div style="text-align:right;">
+                    <span style="color:#ffd93d;font-weight:bold;font-size:1.3em;">⚡{{ game.total_points }}</span>
+                    <span style="color:#8892b0;font-size:0.85em;"> / {{ game.total_challenges * 15 }} pts</span>
+                </div>
+            </div>
+            <div style="height:10px;background:#2a2a5a;border-radius:5px;overflow:hidden;margin:8px 0;">
+                <div style="height:100%;width:{{ game.progress_pct }}%;background:linear-gradient(90deg,#6bcbff,#ffd93d);border-radius:5px;transition:width 0.5s;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.85em;color:#8892b0;">
+                <span>{{ game.completed_count }}/{{ game.total_challenges }} challenges completed</span>
+                {% if game.next_level_name %}
+                <span>Next: {{ game.next_level_name }} ({{ game.next_level_points }} pts)</span>
+                {% else %}
+                <span>🎉 MAX LEVEL!</span>
+                {% endif %}
+            </div>
+            <div style="margin-top:15px;display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="/challenges" style="padding:8px 18px;background:#ff6b6b;color:white;text-decoration:none;border-radius:6px;font-size:0.9em;">🎯 View Challenges</a>
+                <a href="/handbook" style="padding:8px 18px;background:#2a2a4a;color:#ffd93d;text-decoration:none;border-radius:6px;font-size:0.9em;border:1px solid #4a4a2a;">📖 Handbook</a>
+                <a href="/leaderboard" style="padding:8px 18px;background:#2a2a5a;color:#ccd6f6;text-decoration:none;border-radius:6px;font-size:0.9em;">🏆 Leaderboard</a>
+            </div>
+        </div>
+
+        <h2>🛠 Modules</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>🌐 Ping Tool</h3>
+                <p>Network ping utility with command injection vulnerability.</p>
+                <a href="/ping">Open →</a>
+            </div>
+            <div class="card">
+                <h3>📂 File Reader</h3>
+                <p>Read any file on the server via LFI vulnerability.</p>
+                <a href="/readfile?file=/etc/passwd">Open →</a>
+            </div>
+            <div class="card">
+                <h3>🔍 Search Users</h3>
+                <p>Search users with blind SQL injection vulnerability.</p>
+                <a href="/search_users?q=a">Open →</a>
+            </div>
+            <div class="card">
+                <h3>👤 Profiles</h3>
+                <p>View user profiles (IDOR vulnerability).</p>
+                <a href="/user/profile?id=1">Open →</a>
+            </div>
+            <div class="card">
+                <h3>📦 Products</h3>
+                <p>View and edit products (IDOR + Mass Assignment).</p>
+                <a href="/products">Open →</a>
+            </div>
+            <div class="card">
+                <h3>🌍 URL Fetcher</h3>
+                <p>Fetch external URLs (SSRF vulnerability).</p>
+                <a href="/fetch?url=http://127.0.0.1/">Open →</a>
+            </div>
+            <div class="card">
+                <h3>💸 Transfer</h3>
+                <p>Transfer money between accounts (Race Condition).</p>
+                <a href="/transfer">Open →</a>
+            </div>
+            <div class="card">
+                <h3>🎫 Tickets</h3>
+                <p>Support ticket system (IDOR + Mass Assignment).</p>
+                <a href="/tickets">Open →</a>
+            </div>
+            <div class="card">
+                <h3>📤 Upload</h3>
+                <p>Upload files (RCE via webshell upload).</p>
+                <a href="/upload">Open →</a>
+            </div>
+            <div class="card">
+                <h3>💬 Guestbook</h3>
+                <p>Post comments (Stored XSS).</p>
+                <a href="/guestbook">Open →</a>
+            </div>
+            <div class="card">
+                <h3>⚡ SSTI</h3>
+                <p>Server-Side Template Injection playground.</p>
+                <a href="/ssti?name={{7*7}}">Open →</a>
+            </div>
+            <div class="card">
+                <h3>📄 XML Parser</h3>
+                <p>Parse XML data (XXE vulnerability).</p>
+                <a href="/xml_parser">Open →</a>
+            </div>
+            <div class="card">
+                <h3>📧 Forgot Password</h3>
+                <p>Password reset (Host Header Injection).</p>
+                <a href="/forgot_password">Open →</a>
+            </div>
+            <div class="card">
+                <h3>📡 API</h3>
+                <p>REST API with weak JWT authentication.</p>
+                <a href="/api/users">Open →</a>
+            </div>
+        </div>
+
+        <h2>⚙ Update Profile (Mass Assignment Vuln)</h2>
+        <div class="profile-form">
+            <form method="POST" action="/update_profile">
+                <label>Email:</label>
+                <input type="text" name="email" placeholder="new@email.com">
+
+                <label>Role: <span style="color:#ff6b6b;font-size:0.85em;">(Try changing this to "admin"!)</span></label>
+                <select name="role">
+                    <option value="user" {% if role == 'user' %}selected{% endif %}>User</option>
+                    <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+                    <option value="backup" {% if role == 'backup' %}selected{% endif %}>Backup</option>
+                </select>
+
+                <input type="submit" value="Update Profile">
+            </form>
+        </div>
+
+        <div style="text-align:center;margin-top:30px;">
+            <a href="/" style="color:#6bcbff;text-decoration:none;">← Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

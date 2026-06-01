@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>User Search - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+input[type=text] { width: 60%; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; }
+input[type=submit] { padding: 12px 25px; background: #ff6b6b; color: white; border: none; border-radius: 6px; cursor: pointer; }
+.result { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 10px; margin: 5px 0; border-radius: 6px; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; margin: 20px 0; }
+code { color: #ffd93d; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>🔍 User Search</h1>
+    <p>Search for users (Blind SQL Injection):</p>
+    <form method="GET">
+        <input type="text" name="q" placeholder="Search users..." value="{{ query }}">
+        <input type="submit" value="Search">
+    </form>
+    {% if results %}
+    <h3>Results ({{ results|length }} found):</h3>
+    {% for r in results %}
+    <div class="result">
+        <strong>{{ r[1] }}</strong> — Role: {{ r[2] }}
+    </div>
+    {% endfor %}
+    {% elif query and not results %}
+    <p>No users found matching "{{ query }}"</p>
+    {% endif %}
+    <div class="hint">
+        💡 <strong>Blind SQLi:</strong> Try <code>admin' AND 1=1 --</code> vs <code>admin' AND 1=2 --</code><br>
+        💡 Try <code>' UNION SELECT 1,2,3 --</code> or time-based: <code>admin' AND LIKE('ABCDEFG',UPPER(HEX(RANDOMBLOB(100000000/2)))) --</code>
+    </div>
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+</div>
+</body>
+</html>

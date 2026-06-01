@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><title>Ping Tool - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+input[type=text] { width: 70%; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; }
+input[type=submit] { padding: 12px 25px; background: #ff6b6b; color: white; border: none; border-radius: 6px; cursor: pointer; }
+pre { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 20px; border-radius: 8px; overflow-x: auto; margin: 20px 0; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; }
+code { color: #ffd93d; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>🌐 Ping Tool</h1>
+    <p>Ping a target host or IP address:</p>
+    <form method="POST">
+        <input type="text" name="target" placeholder="127.0.0.1 or google.com" value="127.0.0.1">
+        <input type="submit" value="Ping">
+    </form>
+    <div class="hint">
+        💡 <strong>Try:</strong> <code>127.0.0.1; cat /etc/passwd</code> or <code>127.0.0.1 &amp;&amp; whoami</code>
+    </div>
+    {% if output %}
+    <h3>Output:</h3>
+    <pre>{{ output }}</pre>
+    {% endif %}
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+</div>
+</body>
+</html>

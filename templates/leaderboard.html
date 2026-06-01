@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leaderboard - VulnerableApp Labs</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f23; color: #ccd6f6; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { color: #ff6b6b; text-align: center; font-size: 2em; margin: 20px 0; }
+        .card { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 12px; overflow: hidden; }
+        .entry { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #2a2a5a; transition: background 0.2s; }
+        .entry:last-child { border-bottom: none; }
+        .entry:hover { background: #1f1f4a; }
+        .entry .rank { width: 40px; font-size: 1.2em; font-weight: bold; color: #8892b0; }
+        .entry .rank.gold { color: #ffd93d; }
+        .entry .rank.silver { color: #6bcbff; }
+        .entry .rank.bronze { color: #cd7f32; }
+        .entry .info { flex: 1; }
+        .entry .info .name { font-weight: bold; }
+        .entry .info .level { font-size: 0.85em; color: #8892b0; }
+        .entry .stats { text-align: right; }
+        .entry .stats .points { color: #ffd93d; font-weight: bold; font-size: 1.1em; }
+        .entry .stats .completed { color: #8892b0; font-size: 0.8em; }
+        .entry .icon { font-size: 1.5em; margin-right: 10px; }
+        .empty { text-align: center; padding: 40px; color: #8892b0; }
+        .nav { text-align: center; margin: 20px 0; }
+        .nav a { color: #6bcbff; text-decoration: none; padding: 8px 16px; background: #1a1a3e; border-radius: 6px; border: 1px solid #2a2a5a; }
+        .nav a:hover { background: #ff6b6b; color: #fff; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏆 Leaderboard</h1>
+    
+    <div class="card">
+        {% if leaderboard %}
+        {% for username, points, level_name, level_icon, completed_count in leaderboard %}
+        <div class="entry">
+            <div class="rank {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% endif %}">
+                {% if loop.index == 1 %}🥇
+                {% elif loop.index == 2 %}🥈
+                {% elif loop.index == 3 %}🥉
+                {% else %}#{{ loop.index }}{% endif %}
+            </div>
+            <div class="icon">{{ level_icon }}</div>
+            <div class="info">
+                <div class="name">{{ username }}</div>
+                <div class="level">{{ level_name }}</div>
+            </div>
+            <div class="stats">
+                <div class="points">⚡{{ points }}</div>
+                <div class="completed">{{ completed_count }} challenges</div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">
+            <p style="font-size:2em;margin-bottom:10px;">🏆</p>
+            <p>No challenges completed yet!</p>
+            <p style="font-size:0.85em;margin-top:10px;">Be the first to submit a flag and claim the top spot.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="nav">
+        <a href="/challenges">← Challenges</a>
+        <a href="/">Home</a>
+    </div>
+</div>
+</body>
+</html>

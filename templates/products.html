@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><title>Products - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+.product { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 15px; margin: 10px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+.product .name { font-weight: bold; }
+.product .price { color: #6bff6b; }
+.product .owner { color: #8892b0; font-size: 0.85em; }
+.product a { color: #6bcbff; text-decoration: none; font-size: 0.85em; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; margin: 20px 0; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>📦 Products</h1>
+    <p>Product catalog:</p>
+    {% for p in products %}
+    <div class="product">
+        <div>
+            <span class="name">{{ p[1] }}</span>
+            <span class="owner">(owned by: {{ p[3] }})</span>
+        </div>
+        <div>
+            <span class="price">${{ "%.2f"|format(p[2]) }}</span>
+            &nbsp;
+            <a href="/products/{{ p[0] }}">View →</a>
+            <a href="/products/{{ p[0] }}/edit">Edit</a>
+        </div>
+    </div>
+    {% endfor %}
+    <div class="hint">
+        💡 <strong>IDOR:</strong> Try editing a product that doesn't belong to you at <code>/products/1/edit</code>
+    </div>
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+</div>
+</body>
+</html>

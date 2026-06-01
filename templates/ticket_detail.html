@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><title>Ticket Detail - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 600px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+.info { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 25px; border-radius: 10px; line-height: 2; }
+.info strong { color: #ffd93d; }
+.description { background: #0f0f23; border: 1px solid #2a2a5a; padding: 15px; border-radius: 6px; margin-top: 10px; }
+.priority { display: inline-block; padding: 2px 12px; border-radius: 10px; font-size: 0.85em; }
+.priority-critical { background: #ff6b6b33; color: #ff6b6b; }
+.priority-high { background: #ffd93d33; color: #ffd93d; }
+.priority-low { background: #6bcbff33; color: #6bcbff; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>🎫 Ticket #{{ ticket[0] }}</h1>
+    <div class="info">
+        <p><strong>Submitted by:</strong> {{ ticket[1] }}</p>
+        <p><strong>Subject:</strong> {{ ticket[2] }}</p>
+        <p><strong>Priority:</strong> <span class="priority priority-{{ ticket[4] }}">{{ ticket[4].upper() }}</span></p>
+        <p><strong>Status:</strong> {{ ticket[5] }}</p>
+        <div class="description">
+            <strong>Description:</strong><br>
+            {{ ticket[3] }}
+        </div>
+    </div>
+    <p><a href="/tickets">← Back to Tickets</a></p>
+</div>
+</body>
+</html>

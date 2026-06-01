@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head><title>Guestbook - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+textarea { width: 100%; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; min-height: 100px; font-family: inherit; }
+input[type=text] { width: 100%; padding: 12px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; }
+input[type=submit] { padding: 12px 25px; background: #ff6b6b; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+.comment { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 15px; margin: 10px 0; border-radius: 8px; }
+.comment .meta { color: #8892b0; font-size: 0.85em; margin-bottom: 8px; }
+.comment .meta strong { color: #ffd93d; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; margin: 20px 0; }
+code { color: #ffd93d; }
+a { color: #6bcbff; text-decoration: none; }
+.form-group { margin: 15px 0; }
+label { display: block; margin-bottom: 5px; color: #8892b0; }
+</style></head>
+<body>
+<div class="container">
+    <h1>📝 Guestbook</h1>
+    <p>Leave a comment (no sanitization applied):</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Name:</label>
+            <input type="text" name="username" placeholder="Your name" value="anonymous">
+        </div>
+        <div class="form-group">
+            <label>Comment:</label>
+            <textarea name="comment" placeholder="Write your comment here..."></textarea>
+        </div>
+        <input type="submit" value="Post Comment">
+    </form>
+
+    <div class="hint">
+        💡 <strong>Stored XSS:</strong> Try posting <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> as a comment!
+    </div>
+
+    <h2>All Comments</h2>
+    {% for c in comments %}
+    <div class="comment">
+        <div class="meta"><strong>{{ c[0] }}</strong> · {{ c[2] }}</div>
+        <div>{{ c[1]|safe }}</div>
+    </div>
+    {% endfor %}
+
+    <p><a href="/">← Back to Home</a></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin Panel - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.card { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 12px; padding: 40px; text-align: center; }
+h1 { color: #6bff6b; }
+.flag { background: #2a2a1a; border: 1px solid #4a4a2a; padding: 20px; border-radius: 8px; font-family: monospace; font-size: 1.2em; color: #ffd93d; margin: 20px 0; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>🔐 Admin Panel</h1>
+    <p>Welcome, administrator! You bypassed the cookie check.</p>
+    <div class="flag">🏁 {{ flag }}</div>
+    <p><a href="/" style="color:#6bcbff;text-decoration:none;">← Back to Home</a></p>
+</div>
+</body>
+</html>

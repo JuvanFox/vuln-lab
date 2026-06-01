@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  vulnlab:
+    build: .
+    container_name: vulnlab
+    ports:
+      - "80:80"      # Web application
+      - "2222:22"    # SSH
+      - "2221:21"    # FTP (control)
+    restart: unless-stopped
+    networks:
+      - vulnnet
+
+networks:
+  vulnnet:
+    driver: bridge

@@ -1,0 +1,37 @@
+# ─── Python ──────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ─── Environment ─────────────────────
+.env
+venv/
+.venv/
+
+# ─── IDE / Editor ────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── OS files ────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Docker ──────────────────────────
+pgdata/
+
+# ─── Uploads (runtime) ───────────────
+uploads/*
+!uploads/readme.txt
+
+# ─── Logs ────────────────────────────
+*.log
+
+# ─── Tooling ────────────────────────
+.opencode/

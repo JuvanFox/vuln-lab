@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VulnLabs — CTF Pentesting Arena</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #0a0a1a; color: #ccd6f6; min-height: 100vh; }
+        
+        /* Hero Section */
+        .hero { background: linear-gradient(135deg, #0f0f2e 0%, #1a0a2e 50%, #0f0f2e 100%); padding: 60px 20px 50px; text-align: center; border-bottom: 1px solid #2a2a4a; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,107,107,0.03) 0%, transparent 70%); animation: pulse 8s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+        .hero h1 { font-size: 3em; font-weight: 800; margin-bottom: 10px; background: linear-gradient(135deg, #ff6b6b, #ffd93d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero .tagline { font-size: 1.2em; color: #8892b0; margin-bottom: 30px; }
+        .hero .badge-container { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .hero .badge { padding: 8px 18px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+        .badge.red { background: #ff6b6b22; color: #ff6b6b; border: 1px solid #ff6b6b55; }
+        .badge.gold { background: #ffd93d22; color: #ffd93d; border: 1px solid #ffd93d55; }
+        .badge.blue { background: #6bcbff22; color: #6bcbff; border: 1px solid #6bcbff55; }
+        .badge.green { background: #6bff6b22; color: #6bff6b; border: 1px solid #6bff6b55; }
+
+        .cta-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .cta-buttons a { padding: 14px 35px; border-radius: 8px; font-size: 1em; font-weight: 700; text-decoration: none; transition: all 0.3s; }
+        .cta-buttons .primary { background: #ff6b6b; color: #fff; }
+        .cta-buttons .primary:hover { background: #e05555; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,107,107,0.3); }
+        .cta-buttons .secondary { background: transparent; color: #6bcbff; border: 2px solid #6bcbff; }
+        .cta-buttons .secondary:hover { background: #6bcbff22; transform: translateY(-2px); }
+        .cta-buttons .ghost { background: transparent; color: #8892b0; border: 1px solid #2a2a5a; }
+        .cta-buttons .ghost:hover { background: #1a1a3e; color: #ccd6f6; }
+
+        /* Stats Bar */
+        .stats-bar { display: flex; justify-content: center; gap: 40px; padding: 25px 20px; background: #0f0f23; border-bottom: 1px solid #1a1a3e; flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-item .num { font-size: 1.8em; font-weight: 800; color: #ffd93d; }
+        .stat-item .label { font-size: 0.8em; color: #8892b0; margin-top: 2px; }
+
+        /* Level progression preview */
+        .levels-preview { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .levels-preview h2 { color: #ccd6f6; text-align: center; font-size: 1.5em; margin-bottom: 25px; }
+        .level-row { display: flex; align-items: center; gap: 15px; padding: 12px 20px; background: #0f0f23; border: 1px solid #1a1a3e; border-radius: 8px; margin-bottom: 8px; transition: all 0.2s; }
+        .level-row:hover { border-color: #3a3a5a; background: #14142e; }
+        .level-row .icon { font-size: 1.5em; width: 40px; text-align: center; }
+        .level-row .info { flex: 1; }
+        .level-row .name { font-weight: 600; color: #ccd6f6; }
+        .level-row .desc { font-size: 0.8em; color: #5a5a7a; }
+        .level-row .req { font-size: 0.8em; color: #8892b0; white-space: nowrap; }
+        .level-row .challenges-count { font-size: 0.8em; color: #ffd93d; white-space: nowrap; }
+        .level-row.locked .name { color: #5a5a7a; }
+
+        /* Feature Grid */
+        .features { max-width: 1100px; margin: 40px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .feature-card { background: #0f0f23; border: 1px solid #1a1a3e; border-radius: 10px; padding: 25px; transition: all 0.3s; }
+        .feature-card:hover { border-color: #ff6b6b55; transform: translateY(-2px); }
+        .feature-card .icon { font-size: 2em; margin-bottom: 10px; }
+        .feature-card h3 { color: #ffd93d; font-size: 1em; margin-bottom: 8px; }
+        .feature-card p { color: #8892b0; font-size: 0.85em; line-height: 1.5; }
+
+        /* Leaderboard Preview */
+        .lb-preview { max-width: 600px; margin: 40px auto; padding: 0 20px; text-align: center; }
+        .lb-preview h2 { color: #ccd6f6; margin-bottom: 20px; font-size: 1.3em; }
+        .lb-preview .empty-state { background: #0f0f23; border: 1px dashed #2a2a5a; border-radius: 10px; padding: 40px; }
+        .lb-preview .empty-state .icon { font-size: 3em; margin-bottom: 10px; }
+        .lb-preview .empty-state p { color: #5a5a7a; }
+        .lb-preview a { color: #6bcbff; text-decoration: none; }
+        .lb-preview a:hover { text-decoration: underline; }
+
+        /* Services */
+        .services { max-width: 700px; margin: 40px auto; padding: 0 20px; }
+        .services h2 { color: #ccd6f6; text-align: center; margin-bottom: 20px; font-size: 1.3em; }
+        .service-row { display: flex; align-items: center; padding: 10px 20px; background: #0f0f23; border: 1px solid #1a1a3e; border-radius: 6px; margin-bottom: 6px; }
+        .service-row .port { color: #ffd93d; font-weight: bold; width: 80px; font-family: monospace; }
+        .service-row .name { flex: 1; }
+        .service-row .cred { color: #8892b0; font-size: 0.85em; font-family: monospace; }
+
+        /* Footer */
+        .footer { text-align: center; padding: 30px; color: #3a3a5a; font-size: 0.8em; border-top: 1px solid #1a1a3e; margin-top: 40px; }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2em; }
+            .stats-bar { gap: 20px; }
+            .stat-item .num { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-content">
+            <h1>⚔️ VulnLabs</h1>
+            <p class="tagline">CTF Pentesting Arena — 36 challenges across 8 levels</p>
+            <div class="badge-container">
+                <span class="badge red">🔥 36 Challenges</span>
+                <span class="badge gold">🏆 8 Levels</span>
+                <span class="badge blue">🌐 Web + SSH + FTP</span>
+                <span class="badge green">🎯 Capture the Flag</span>
+            </div>
+            <div class="cta-buttons">
+                <a href="/register" class="primary">🚀 Start Playing</a>
+                <a href="/login" class="secondary">🔑 Login</a>
+                <a href="/challenges" class="ghost">🎯 Challenges</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-item"><div class="num">36</div><div class="label">Challenges</div></div>
+        <div class="stat-item"><div class="num">8</div><div class="label">Levels</div></div>
+        <div class="stat-item"><div class="num">3</div><div class="label">Services</div></div>
+        <div class="stat-item"><div class="num">20+</div><div class="label">Vuln Types</div></div>
+    </div>
+
+    <!-- Level Progression Preview -->
+    <div class="levels-preview">
+        <h2>🏅 Progression Path</h2>
+        <div class="level-row">
+            <div class="icon">🗺️</div>
+            <div class="info"><div class="name">Level 1: Explorer</div><div class="desc">Begin your journey — recon & information gathering</div></div>
+            <div class="challenges-count">4 challenges</div>
+            <div class="req">0 pts</div>
+        </div>
+        <div class="level-row">
+            <div class="icon">🔍</div>
+            <div class="info"><div class="name">Level 2: Scout</div><div class="desc">Authentication bypass & hidden endpoints</div></div>
+            <div class="challenges-count">5 challenges</div>
+            <div class="req">30 pts</div>
+        </div>
+        <div class="level-row">
+            <div class="icon">🛡️</div>
+            <div class="info"><div class="name">Level 3: Squire</div><div class="desc">Command injection, LFI & XSS basics</div></div>
+            <div class="challenges-count">4 challenges</div>
+            <div class="req">60 pts</div>
+        </div>
+        <div class="level-row">
+            <div class="icon">⚔️</div>
+            <div class="info"><div class="name">Level 4: Warrior</div><div class="desc">SSTI, XXE & SSRF exploitation</div></div>
+            <div class="challenges-count">4 challenges</div>
+            <div class="req">100 pts</div>
+        </div>
+        <div class="level-row">
+            <div class="icon">🧙</div>
+            <div class="info"><div class="name">Level 5: Mage</div><div class="desc">File upload RCE, CSRF & IDOR</div></div>
+            <div class="challenges-count">5 challenges</div>
+            <div class="req">150 pts</div>
+        </div>
+        <div class="level-row">
+            <div class="icon">💀</div>
+            <div class="info"><div class="name">Level 6: Shadow</div><div class="desc">JWT forgery, blind SQLi & NoSQL</div></div>
+            <div class="challenges-count">5 challenges</div>
+            <div class="req">210 pts</div>
+        </div>
+        <div class="level-row">
+            <div class="icon">👑</div>
+            <div class="info"><div class="name">Level 7: Overlord</div><div class="desc">SSH root, SUID, sudo & FTP exploitation</div></div>
+            <div class="challenges-count">5 challenges</div>
+            <div class="req">280 pts</div>
+        </div>
+        <div class="level-row">
+            <div class="icon">🔥</div>
+            <div class="info"><div class="name">Level 8: Grandmaster</div><div class="desc">Race conditions, cron privesc & advanced exploits</div></div>
+            <div class="challenges-count">4 challenges</div>
+            <div class="req">360 pts</div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="features">
+        <div class="feature-card">
+            <div class="icon">📝</div>
+            <h3>Register & Play</h3>
+            <p>Create an account with your username and start hunting for flags immediately.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🏁</div>
+            <h3>Capture Flags</h3>
+            <p>Find hidden flags across web, SSH, and FTP services. Each flag has a point value.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">📖</div>
+            <h3>Unlock the Handbook</h3>
+            <p>Find the secret handbook key to unlock hints that guide you through harder challenges.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🔒</div>
+            <h3>Progressive Levels</h3>
+            <p>Complete all challenges in a level to unlock the next. No skipping ahead!</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🏆</div>
+            <h3>Leaderboard</h3>
+            <p>Compete with other players. Your username and score appear on the global leaderboard.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🛠️</div>
+            <h3>20+ Vuln Types</h3>
+            <p>SQLi, XSS, SSTI, XXE, SSRF, RCE, IDOR, CSRF, JWT, Race Conditions, and more!</p>
+        </div>
+    </div>
+
+    <!-- Services -->
+    <div class="services">
+        <h2>🔌 Available Services</h2>
+        <div class="service-row">
+            <span class="port">:80</span>
+            <span class="name">🌐 Web Application</span>
+            <span class="cred">All challenges start here</span>
+        </div>
+        <div class="service-row">
+            <span class="port">:2222</span>
+            <span class="name">🔐 SSH</span>
+            <span class="cred">test:test | root:toor</span>
+        </div>
+        <div class="service-row">
+            <span class="port">:2221</span>
+            <span class="name">📁 FTP</span>
+            <span class="cred">anonymous login allowed</span>
+        </div>
+    </div>
+
+    <!-- Leaderboard Preview -->
+    <div class="lb-preview">
+        <h2>🏆 Leaderboard</h2>
+        <div class="empty-state">
+            <div class="icon">🏆</div>
+            <p>No players yet — <a href="/register">be the first!</a></p>
+            <p style="font-size:0.85em;margin-top:10px;"><a href="/leaderboard">View full leaderboard →</a></p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>VulnLabs CTF Arena — For authorized security testing and educational purposes only</p>
+        <p style="margin-top:5px;">⚠ Intentionally vulnerable — do NOT deploy in production</p>
+    </div>
+</body>
+</html>

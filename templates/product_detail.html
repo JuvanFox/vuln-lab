@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><title>Product Detail - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 500px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+.info { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 25px; border-radius: 10px; line-height: 2; }
+.info strong { color: #ffd93d; }
+.info .price { color: #6bff6b; font-size: 1.5em; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>📦 {{ product[1] }}</h1>
+    <div class="info">
+        <p><strong>ID:</strong> {{ product[0] }}</p>
+        <p><strong>Name:</strong> {{ product[1] }}</p>
+        <p><strong>Price:</strong> <span class="price">${{ "%.2f"|format(product[2]) }}</span></p>
+        <p><strong>Owner:</strong> {{ product[3] }}</p>
+    </div>
+    <p><a href="/products/{{ product[0] }}/edit">✏ Edit this product</a></p>
+    <p><a href="/products">← Back to Products</a></p>
+</div>
+</body>
+</html>

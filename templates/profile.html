@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head><title>User Profile - VulnerableApp</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #0f0f23; color: #ccd6f6; }
+.container { max-width: 500px; margin: 0 auto; padding: 30px 20px; }
+h1 { color: #ff6b6b; }
+.info { background: #1a1a3e; border: 1px solid #2a2a5a; padding: 25px; border-radius: 10px; line-height: 2; }
+.info strong { color: #ffd93d; }
+.hint { background: #1a2a1a; border: 1px solid #2a4a2a; padding: 15px; border-radius: 8px; font-size: 0.9em; margin: 20px 0; }
+code { color: #ffd93d; }
+a { color: #6bcbff; text-decoration: none; }
+</style></head>
+<body>
+<div class="container">
+    <h1>👤 User Profile</h1>
+    <div class="info">
+        <p><strong>ID:</strong> {{ user[0] }}</p>
+        <p><strong>Username:</strong> {{ user[1] }}</p>
+        <p><strong>Role:</strong> {{ user[2] }}</p>
+        <p><strong>Email:</strong> {{ user[3] }}</p>
+    </div>
+    <div class="hint">
+        💡 <strong>IDOR:</strong> Try <code>/user/profile?id=2</code>, <code>?id=3</code>, <code>?id=4</code> to see other users!
+    </div>
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+</div>
+</body>
+</html>

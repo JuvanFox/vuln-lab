@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Handbook - Hints & Tips</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f23; color: #ccd6f6; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #ffd93d; text-align: center; font-size: 2em; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #8892b0; margin-bottom: 25px; }
+        
+        /* Lock Screen */
+        .lock-screen { background: #1a1a3e; border: 2px solid #4a4a2a; border-radius: 12px; padding: 50px; text-align: center; margin: 30px 0; }
+        .lock-screen .lock-icon { font-size: 4em; margin-bottom: 20px; }
+        .lock-screen .error { color: #ff6b6b; margin-bottom: 20px; font-size: 1.1em; }
+        .lock-screen input { padding: 12px 20px; background: #0f0f23; border: 1px solid #2a2a5a; color: #ccd6f6; border-radius: 6px; width: 250px; text-align: center; font-size: 1em; }
+        .lock-screen button { padding: 12px 25px; background: #ffd93d; color: #000; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-left: 10px; }
+        .lock-screen button:hover { background: #ffed4a; }
+        .lock-screen .tip { margin-top: 25px; background: #1a1a2a; border: 1px solid #3a3a4a; padding: 20px; border-radius: 8px; text-align: left; font-size: 0.9em; line-height: 1.6; }
+        .lock-screen .tip code { color: #ffd93d; background: #0f0f23; padding: 2px 6px; border-radius: 3px; }
+
+        /* Handbook Content */
+        .level-group { background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+        .level-header { padding: 15px 20px; background: #0f0f23; border-bottom: 1px solid #2a2a5a; }
+        .level-header h2 { color: #ffd93d; font-size: 1.1em; }
+        .challenge-hint { padding: 12px 20px; border-bottom: 1px solid #2a2a5a; display: flex; gap: 10px; align-items: flex-start; }
+        .challenge-hint:last-child { border-bottom: none; }
+        .challenge-hint .name { color: #6bcbff; font-weight: bold; min-width: 180px; font-size: 0.9em; }
+        .challenge-hint .hint-text { color: #b0b8d0; font-size: 0.85em; line-height: 1.5; }
+        .challenge-hint .points { color: #ffd93d; font-size: 0.8em; margin-left: auto; white-space: nowrap; }
+
+        .nav { text-align: center; margin: 20px 0; }
+        .nav a { color: #6bcbff; text-decoration: none; padding: 8px 16px; background: #1a1a3e; border: 1px solid #2a2a5a; border-radius: 6px; margin: 0 5px; }
+        .nav a:hover { background: #ff6b6b; color: #fff; }
+        
+        .note { text-align: center; color: #5a5a7a; font-size: 0.85em; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📖 Hacker's Handbook</h1>
+    <p class="subtitle">Your guide to conquering every challenge</p>
+
+    {% if not unlocked %}
+    <!-- Lock Screen -->
+    <div class="lock-screen">
+        <div class="lock-icon">🔒</div>
+        <h2 style="color:#ff6b6b;margin-bottom:15px;">Handbook Locked</h2>
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="GET" action="/handbook">
+            <input type="text" name="key" placeholder="Enter handbook key..." autocomplete="off">
+            <button type="submit">Unlock</button>
+        </form>
+        <div class="tip">
+            <strong>🔍 How to find the key:</strong><br><br>
+            1. Check <code>/robots.txt</code> for hints about hidden files<br>
+            2. The key is stored in <code>/var/www/handbook_key.txt</code><br>
+            3. Use the <strong>File Reader</strong> (LFI) tool on the dashboard to read it:<br>
+            &nbsp;&nbsp;<code>/readfile?file=/var/www/handbook_key.txt</code><br>
+            4. Once you find the key, submit it here or submit the <strong>FLAG</strong> via the Challenges page
+        </div>
+    </div>
+    {% else %}
+    <!-- Unlocked Handbook -->
+    {% for lid, lname, lpoints, licon, ldesc in levels %}
+    {% if lid > 0 %}
+    {% set level_challenges = [] %}
+    {% for c in challenges %}
+        {% if c[2] == lid %}
+            {% set _ = level_challenges.append(c) %}
+        {% endif %}
+    {% endfor %}
+    {% if level_challenges %}
+    <div class="level-group">
+        <div class="level-header">
+            <h2>{{ licon }} Level {{ lid }}: {{ lname }}</h2>
+        </div>
+        {% for c_key, c_name, c_level, c_flag, c_points, c_desc in challenges %}
+        {% if c_level == lid and c_key in hints %}
+        <div class="challenge-hint">
+            <div class="name">{{ c_name }}</div>
+            <div class="hint-text">{{ hints[c_key] }}</div>
+            <div class="points">+{{ c_points }}pts</div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+    {% endfor %}
+
+    <div class="nav">
+        <a href="/challenges">🎯 Challenges</a>
+        <a href="/dashboard">📊 Dashboard</a>
+        <a href="/leaderboard">🏆 Leaderboard</a>
+    </div>
+    <p class="note">💡 Hints are meant to guide, not give away answers. Try each challenge first!</p>
+    {% endif %}
+</div>
+</body>
+</html>
